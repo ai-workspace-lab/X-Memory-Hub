@@ -45,10 +45,21 @@ const SNIPPET_CHARS = 600;
 const CANDIDATE_LIMIT = 50;
 
 export class MemoryService {
+  /** ts config the memories.tsv column was created with (jiebacfg or english). */
+  private tsConfig = "english";
+
   constructor(
     private pool: pg.Pool,
     private embedder: Embedder,
   ) {}
+
+  /** Read the ts config recorded by the boot migration; call once at startup. */
+  async init(): Promise<void> {
+    const { rows } = await this.pool.query<{ value: string }>(
+      `SELECT value FROM xmh_config WHERE key = 'ts_config'`,
+    );
+    if (rows[0]?.value) this.tsConfig = rows[0].value;
+  }
 
   async create(input: CreateMemoryInput): Promise<{ id: number; deduped: boolean; embedded: boolean }> {
     const hash = createHash("sha256").update(input.content).digest("hex");
@@ -101,12 +112,13 @@ export class MemoryService {
     }
     const where = filters.join(" AND ");
 
-    // Signal 1 — lexical.
-    const lexParams = [...params, input.query];
+    // Signal 1 — lexical, using the same ts config the tsv column was built with.
+    const lexParams = [...params, this.tsConfig, input.query];
+    const cfgIdx = lexParams.length - 1;
     const lex = await this.pool.query<{ id: string }>(
       `SELECT m.id FROM memories m
-       WHERE ${where} AND m.tsv @@ websearch_to_tsquery('english', $${lexParams.length})
-       ORDER BY ts_rank_cd(m.tsv, websearch_to_tsquery('english', $${lexParams.length})) DESC
+       WHERE ${where} AND m.tsv @@ websearch_to_tsquery($${cfgIdx}::regconfig, $${lexParams.length})
+       ORDER BY ts_rank_cd(m.tsv, websearch_to_tsquery($${cfgIdx}::regconfig, $${lexParams.length})) DESC
        LIMIT ${CANDIDATE_LIMIT}`,
       lexParams,
     );

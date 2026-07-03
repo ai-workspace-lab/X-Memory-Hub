@@ -13,6 +13,7 @@ async function main() {
 
   const embedder = new Embedder(pool, cfg);
   const service = new MemoryService(pool, embedder);
+  await service.init();
   const backfill = embedder.startBackfillLoop();
 
   const app = Fastify({ logger: true });
