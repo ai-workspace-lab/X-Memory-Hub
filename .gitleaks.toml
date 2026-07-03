@@ -1,0 +1,8 @@
+# gitleaks gate — extends default rules; .env is gitignored, this catches slips.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and examples"
+regexes = ['''CHANGE_ME''']
+paths = ['''\.env\.example$''']
