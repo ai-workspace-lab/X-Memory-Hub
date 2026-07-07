@@ -8,6 +8,8 @@ export interface Config {
   embedModel: string;
   /** Backfill loop interval for rows missing embeddings (ms). */
   backfillIntervalMs: number;
+  /** Glob patterns or paths for local memories auto-sync */
+  syncPaths: string[];
 }
 
 function required(name: string): string {
@@ -26,5 +28,15 @@ export function loadConfig(): Config {
     litellmApiKey: process.env.LITELLM_API_KEY ?? "",
     embedModel: process.env.XMH_EMBED_MODEL ?? "text-embedding-3-small",
     backfillIntervalMs: Number(process.env.XMH_BACKFILL_INTERVAL_MS ?? 30_000),
+    syncPaths: process.env.XMH_SYNC_PATHS
+      ? process.env.XMH_SYNC_PATHS.split(",").map((p) => p.trim())
+      : [
+          // Codex memories
+          `${process.env.HOME}/.codex/memories/**/*.md`,
+          // Claude memories
+          `${process.env.HOME}/.claude/projects/*/memory/**/*.md`,
+          // Antigravity local memories
+          `${process.env.HOME}/.gemini/antigravity/knowledge/**/*.md`,
+        ],
   };
 }

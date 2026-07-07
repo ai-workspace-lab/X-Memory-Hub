@@ -3,6 +3,7 @@ import { loadConfig } from "./config.js";
 import { createPool, migrate } from "./db/client.js";
 import { Embedder } from "./embedding.js";
 import { MemoryService, type CreateMemoryInput, type SearchInput } from "./service/memories.js";
+import { AutoSyncService } from "./service/autosync.js";
 
 const KINDS = ["user", "feedback", "project", "reference"] as const;
 
@@ -15,6 +16,9 @@ async function main() {
   const service = new MemoryService(pool, embedder);
   await service.init();
   const backfill = embedder.startBackfillLoop();
+  
+  const autosync = new AutoSyncService(cfg, service);
+  autosync.start();
 
   const app = Fastify({ logger: true });
 
@@ -74,6 +78,7 @@ async function main() {
 
   const shutdown = async () => {
     clearInterval(backfill);
+    await autosync.stop();
     await app.close();
     await pool.end();
     process.exit(0);
