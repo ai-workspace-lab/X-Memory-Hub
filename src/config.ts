@@ -35,8 +35,11 @@ export function loadConfig(): Config {
           `${process.env.HOME}/.codex/memories/**/*.md`,
           // Claude memories
           `${process.env.HOME}/.claude/projects/*/memory/**/*.md`,
-          // Antigravity local memories
-          `${process.env.HOME}/.gemini/antigravity/knowledge/**/*.md`,
+          // Antigravity (Gemini) Explicit Memories (Rules & Skills)
+          `${process.env.HOME}/.gemini/config/AGENTS.md`,
+          `${process.env.HOME}/.gemini/config/skills/**/*.md`,
+          // Antigravity Workspace Rules
+          `${process.env.HOME}/workspaces/*/.agents/AGENTS.md`,
         ],
   };
 }
