@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import yaml from "yaml";
+
 export interface Config {
   port: number;
   host: string;
@@ -18,6 +21,36 @@ function required(name: string): string {
   return v;
 }
 
+function loadSyncPaths(): string[] {
+  const yamlPath = process.env.XMH_SYNC_PATHS_FILE ?? "sync-paths.yaml";
+  let paths: string[] = [];
+  
+  try {
+    if (fs.existsSync(yamlPath)) {
+      const content = fs.readFileSync(yamlPath, "utf-8");
+      const parsed = yaml.parse(content);
+      if (parsed && Array.isArray(parsed.paths)) {
+        paths = parsed.paths;
+      }
+    }
+  } catch (err) {
+    console.warn(`[config] Failed to load sync paths from ${yamlPath}: ${err}`);
+  }
+
+  if (paths.length === 0) {
+    paths = [
+      "${HOME}/.codex/memories/**/*.md",
+      "${HOME}/.claude/projects/*/memory/**/*.md",
+      "${HOME}/.gemini/config/AGENTS.md",
+      "${HOME}/.gemini/config/skills/**/*.md",
+      "${HOME}/workspaces/*/.agents/AGENTS.md",
+    ];
+  }
+
+  const home = process.env.HOME || "";
+  return paths.map(p => p.replace(/\$\{HOME\}/g, home).trim());
+}
+
 export function loadConfig(): Config {
   return {
     port: Number(process.env.PORT ?? 8790),
@@ -28,18 +61,6 @@ export function loadConfig(): Config {
     litellmApiKey: process.env.LITELLM_API_KEY ?? "",
     embedModel: process.env.XMH_EMBED_MODEL ?? "text-embedding-3-small",
     backfillIntervalMs: Number(process.env.XMH_BACKFILL_INTERVAL_MS ?? 30_000),
-    syncPaths: process.env.XMH_SYNC_PATHS
-      ? process.env.XMH_SYNC_PATHS.split(",").map((p) => p.trim())
-      : [
-          // Codex memories
-          `${process.env.HOME}/.codex/memories/**/*.md`,
-          // Claude memories
-          `${process.env.HOME}/.claude/projects/*/memory/**/*.md`,
-          // Antigravity (Gemini) Explicit Memories (Rules & Skills)
-          `${process.env.HOME}/.gemini/config/AGENTS.md`,
-          `${process.env.HOME}/.gemini/config/skills/**/*.md`,
-          // Antigravity Workspace Rules
-          `${process.env.HOME}/workspaces/*/.agents/AGENTS.md`,
-        ],
+    syncPaths: loadSyncPaths(),
   };
 }

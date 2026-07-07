@@ -18,7 +18,8 @@
     "chokidar": "5.0.0",
     "drizzle-orm": "^0.44.0",
     "fastify": "^5.3.0",
-    "pg": "^8.16.0"
+    "pg": "^8.16.0",
+    "yaml": "2.9.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

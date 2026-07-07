@@ -1,0 +1,13 @@
+paths:
+  # Codex memories
+  - "${HOME}/.codex/memories/**/*.md"
+  
+  # Claude memories
+  - "${HOME}/.claude/projects/*/memory/**/*.md"
+  
+  # Antigravity (Gemini) Explicit Memories (Rules & Skills)
+  - "${HOME}/.gemini/config/AGENTS.md"
+  - "${HOME}/.gemini/config/skills/**/*.md"
+  
+  # Antigravity Workspace Rules
+  - "${HOME}/workspaces/*/.agents/AGENTS.md"
