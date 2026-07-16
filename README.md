@@ -1,5 +1,7 @@
 ![X Memory Hub promotional poster](./assets/product.png)
 
+[![License](https://img.shields.io/badge/license-not%20declared-6b7280.svg)](https://github.com/ai-workspace-lab/X-Memory-Hub) [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1.svg?logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![MCP](https://img.shields.io/badge/protocol-MCP-7c3aed.svg)](https://modelcontextprotocol.io/)
+
 # X Memory Hub
 
 A lightweight, PostgreSQL-first, MCP-compatible memory hub for AI coding agents.
