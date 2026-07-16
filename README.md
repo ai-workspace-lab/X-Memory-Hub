@@ -1,3 +1,5 @@
+![X Memory Hub promotional poster](./assets/product.png)
+
 # X Memory Hub
 
 A lightweight, PostgreSQL-first, MCP-compatible memory hub for AI coding agents.
